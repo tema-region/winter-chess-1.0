@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,6 +9,9 @@
     background:radial-gradient(1200px 800px at 70% -10%,#1d2a4d,#0b1026 60%) fixed;
     min-height:100vh;user-select:none}
   h1{font-size:24px;margin-top:0;color:#dff2ff;text-shadow:0 0 14px rgba(120,200,255,.55)}
+  .lang-btn{background:linear-gradient(180deg,#2b4a7a,#1d3457);
+    border:1px solid rgba(143,227,255,.45);font-size:13px;padding:4px 12px;
+    vertical-align:middle;margin-left:10px}
   #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
   #snow span{position:absolute;top:-8%;color:rgba(255,255,255,.75);animation:fall linear infinite}
   @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
@@ -66,37 +68,37 @@
 <body>
 <div id="snow"></div>
 <main>
-<h1>❄🎄 Зимние шахматы</h1>
+<h1><span id="h1text">❄🎄 Зимние шахматы</span><button id="langBtn" class="lang-btn">EN</button></h1>
 <div id="status">Кликните или перетащите фигуру мышью.</div>
 
 <div class="wrap">
   <div>
     <div class="panel">
-      <b>Установка позиции</b><br>
-      <label><input type="radio" name="mode" id="mPlay" checked> Партия</label>
-      <label><input type="radio" name="mode" id="mSet"> Установка позиции</label>
+      <b id="lblSetup">Установка позиции</b><br>
+      <label><input type="radio" name="mode" id="mPlay" checked> <span id="lblPlay">Партия</span></label>
+      <label><input type="radio" name="mode" id="mSet"> <span id="lblSet">Установка позиции</span></label>
       <div id="palette" style="display:none;margin:6px 0">
-        <span id="palW"></span><span id="palB"></span> <span class="pal" id="eraser" title="Стереть">✖</span>
+        <span id="palW"></span><span id="palB"></span> <span class="pal" id="eraser">✖</span>
       </div>
       <div class="moverow">
-        Я играю за:
-        <label><input type="radio" name="side" id="sideW" checked> белые</label>
-        <label><input type="radio" name="side" id="sideB"> чёрные</label>
+        <span id="lblIPlay">Я играю за:</span>
+        <label><input type="radio" name="side" id="sideW" checked> <span id="lblSideW">белые</span></label>
+        <label><input type="radio" name="side" id="sideB"> <span id="lblSideB">чёрные</span></label>
       </div>
       <div>
-        Ходят:
-        <label><input type="radio" name="turn" value="w" checked> белые</label>
-        <label><input type="radio" name="turn" value="b"> чёрные</label>
+        <span id="lblToMove">Ходят:</span>
+        <label><input type="radio" name="turn" value="w" checked> <span id="lblTurnW">белые</span></label>
+        <label><input type="radio" name="turn" value="b"> <span id="lblTurnB">чёрные</span></label>
       </div>
       <div style="margin:6px 0">
-        Сила анализа:
+        <span id="lblStrength">Сила анализа:</span>
         <select id="depth">
-          <option value="3:1000">Встроенный: быстро (~1 с)</option>
-          <option value="5:4000">Встроенный: сильно (~4 с)</option>
-          <option value="7:15000">Встроенный: максимум (~15 с)</option>
-          <option value="sf:12">Stockfish: глубина 12 (~1 с)</option>
-          <option value="sf:16">Stockfish: глубина 16 (~5 с)</option>
-          <option value="sf:20" selected>Stockfish: глубина 20 (~15 с)</option>
+          <option value="3:1000" id="optIF">Встроенный: быстро (~1 с)</option>
+          <option value="5:4000" id="optIS">Встроенный: сильно (~4 с)</option>
+          <option value="7:15000" id="optIM">Встроенный: максимум (~15 с)</option>
+          <option value="sf:12" id="optS12">Stockfish: глубина 12 (~1 с)</option>
+          <option value="sf:16" id="optS16">Stockfish: глубина 16 (~5 с)</option>
+          <option value="sf:20" id="optS20" selected>Stockfish: глубина 20 (~15 с)</option>
         </select>
         <div id="sfstate">Stockfish: загружается…</div>
       </div>
@@ -113,17 +115,17 @@
 
   <div style="flex:1;min-width:320px;max-width:520px">
     <div class="block">
-      <b>Анализ позиции</b>
+      <b id="lblAnalysis">Анализ позиции</b>
       <div id="eval">—</div>
       <div id="best">—</div>
       <div id="comment">Задайте позицию или сыграйте ход — и я его разберу.</div>
     </div>
     <div class="block">
-      <b>Диаграмма оценки по ходам</b>
+      <b id="lblChart">Диаграмма оценки по ходам</b>
       <canvas id="chart" width="470" height="180" style="max-width:100%"></canvas>
     </div>
     <div class="block">
-      <b>История ходов и пометки</b>
+      <b id="lblHistory">История ходов и пометки</b>
       <table id="moves"><tr><th>№</th><th>Ход</th><th>Оценка</th><th>Ваша пометка</th></tr></table>
     </div>
   </div>
@@ -357,6 +359,183 @@ function notation(st,m){
   return s;
 }
 
+// ================= ЯЗЫК (RU/EN) =================
+const LANGS={
+ru:{
+  docTitle:'Зимние шахматы',
+  title:'❄🎄 Зимние шахматы',
+  statusStart:'Кликните или перетащите фигуру мышью.',
+  setup:'Установка позиции',
+  modePlay:'Партия',
+  modeSet:'Установка позиции',
+  iPlay:'Я играю за:',
+  white:'белые',black:'чёрные',
+  whiteCap:'белые',blackCap:'чёрные',
+  toMove:'Ходят:',
+  strength:'Сила анализа:',
+  optInternalFast:'Встроенный: быстро (~1 с)',
+  optInternalStrong:'Встроенный: сильно (~4 с)',
+  optInternalMax:'Встроенный: максимум (~15 с)',
+  optSf12:'Stockfish: глубина 12 (~1 с)',
+  optSf16:'Stockfish: глубина 16 (~5 с)',
+  optSf20:'Stockfish: глубина 20 (~15 с)',
+  sfLoading:'загружается…',
+  sfInit:'инициализация…',
+  sfReady:'готов ✓',
+  sfError:'ошибка — встроенный движок',
+  sfFail:'не загрузился — встроенный движок',
+  btnApply:'Применить позицию',
+  btnReset:'Сброс',
+  btnUndo:'Отменить ход',
+  btnFlip:'⟳ Перевернуть доску',
+  blockAnalysis:'Анализ позиции',
+  blockChart:'Диаграмма оценки по ходам',
+  blockHistory:'История ходов и пометки',
+  thNo:'№',thMove:'Ход',thEval:'Оценка',thNote:'Ваша пометка',
+  commentInit:'Задайте позицию или сыграйте ход — и я его разберу.',
+  evalEqual:'0.00 (равная позиция)',
+  evalYou:'(в вашу пользу)',
+  evalOpp:'(в пользу противника)',
+  wait:'Ход противника — подсказку не считаю, двигайте его фигуру.',
+  yourTurn:'Ваш ход',
+  oppTurn:'Ход противника',
+  thinking:'…думаю…',
+  thinkingInternal:'…думаю (встроенный движок)…',
+  mateWinW:'Мат! Победили белые',
+  mateWinB:'Мат! Победили чёрные',
+  mateEnd:'Партия окончена. Нажмите «Сброс».',
+  stalemate:'Пат — ничья',
+  mateIn1:'Мат за ',
+  mateInYou:' ход(ов) — в вашу пользу!',
+  mateInOpp:' ход(ов) — в пользу противника',
+  bestMove:'Лучший ход: ',
+  sfDepth:'Анализ Stockfish, глубина ',
+  forcedWin:'Форсированный мат — в вашу пользу!',
+  forcedLoss:'Форсированный мат — в пользу противника',
+  cmForcedWin:'Есть форсированный мат — ищите его!',
+  cmForcedLoss:'Внимание: противник форсирует мат!',
+  cmDecWin:'Решающий перевес у вас — позиция почти выиграна.',
+  cmDecLoss:'Решающий перевес у противника.',
+  cmBigWin:'Заметный перевес у вас.',
+  cmBigLoss:'Заметный перевес у противника.',
+  cmSmallWin:'Небольшой перевес у вас.',
+  cmSmallLoss:'Небольшой перевес у противника.',
+  cmEqual:'Позиция примерно равна.',
+  cmCheck:' Сейчас шах!',
+  chartEmpty:'Сыграйте ход — появится кривая оценки',
+  erase:'Стереть'
+},
+en:{
+  docTitle:'Winter Chess',
+  title:'❄🎄 Winter Chess',
+  statusStart:'Click a piece or drag it with the mouse.',
+  setup:'Position setup',
+  modePlay:'Game',
+  modeSet:'Position setup',
+  iPlay:'I play as:',
+  white:'white',black:'black',
+  whiteCap:'White',blackCap:'Black',
+  toMove:'To move:',
+  strength:'Analysis strength:',
+  optInternalFast:'Built-in: fast (~1 s)',
+  optInternalStrong:'Built-in: strong (~4 s)',
+  optInternalMax:'Built-in: max (~15 s)',
+  optSf12:'Stockfish: depth 12 (~1 s)',
+  optSf16:'Stockfish: depth 16 (~5 s)',
+  optSf20:'Stockfish: depth 20 (~15 s)',
+  sfLoading:'loading…',
+  sfInit:'initializing…',
+  sfReady:'ready ✓',
+  sfError:'error — built-in engine',
+  sfFail:'failed to load — built-in engine',
+  btnApply:'Apply position',
+  btnReset:'Reset',
+  btnUndo:'Undo move',
+  btnFlip:'⟳ Flip board',
+  blockAnalysis:'Position analysis',
+  blockChart:'Evaluation chart',
+  blockHistory:'Move history & notes',
+  thNo:'#',thMove:'Move',thEval:'Eval',thNote:'Your note',
+  commentInit:'Set a position or make a move — and I will analyze it.',
+  evalEqual:'0.00 (equal position)',
+  evalYou:'(in your favor)',
+  evalOpp:"(in opponent's favor)",
+  wait:"Opponent's turn — no hint yet. Move their piece.",
+  yourTurn:'Your move',
+  oppTurn:"Opponent's move",
+  thinking:'…thinking…',
+  thinkingInternal:'…thinking (built-in engine)…',
+  mateWinW:'Checkmate! White wins',
+  mateWinB:'Checkmate! Black wins',
+  mateEnd:'Game over. Press Reset.',
+  stalemate:'Stalemate — draw',
+  mateIn1:'Mate in ',
+  mateInYou:' move(s) — in your favor!',
+  mateInOpp:" move(s) — in opponent's favor",
+  bestMove:'Best move: ',
+  sfDepth:'Stockfish analysis, depth ',
+  forcedWin:'Forced mate — in your favor!',
+  forcedLoss:"Forced mate — in opponent's favor",
+  cmForcedWin:'There is a forced mate — look for it!',
+  cmForcedLoss:'Careful: the opponent is forcing mate!',
+  cmDecWin:'Decisive advantage for you — the position is nearly won.',
+  cmDecLoss:'Decisive advantage for the opponent.',
+  cmBigWin:'Clear advantage for you.',
+  cmBigLoss:'Clear advantage for the opponent.',
+  cmSmallWin:'Slight advantage for you.',
+  cmSmallLoss:'Slight advantage for the opponent.',
+  cmEqual:'The position is about equal.',
+  cmCheck:' Check now!',
+  chartEmpty:'Make a move — the evaluation curve will appear',
+  erase:'Erase'
+}};
+let lang='ru';
+try{lang=localStorage.getItem('wcLang')||'ru';}catch(e){}
+if(lang!=='en'&&lang!=='ru')lang='ru';
+function L(k){return LANGS[lang][k];}
+let sfMsgKey='sfLoading';
+let lastStatusSan=null,lastStatusWho=null,lastCommentFn=null;
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.title=L('docTitle');
+  document.getElementById('h1text').textContent=L('title');
+  document.getElementById('lblSetup').textContent=L('setup');
+  document.getElementById('lblPlay').textContent=L('modePlay');
+  document.getElementById('lblSet').textContent=L('modeSet');
+  document.getElementById('lblIPlay').textContent=L('iPlay');
+  document.getElementById('lblSideW').textContent=L('white');
+  document.getElementById('lblSideB').textContent=L('black');
+  document.getElementById('lblToMove').textContent=L('toMove');
+  document.getElementById('lblTurnW').textContent=L('white');
+  document.getElementById('lblTurnB').textContent=L('black');
+  document.getElementById('lblStrength').textContent=L('strength');
+  document.getElementById('optIF').textContent=L('optInternalFast');
+  document.getElementById('optIS').textContent=L('optInternalStrong');
+  document.getElementById('optIM').textContent=L('optInternalMax');
+  document.getElementById('optS12').textContent=L('optSf12');
+  document.getElementById('optS16').textContent=L('optSf16');
+  document.getElementById('optS20').textContent=L('optSf20');
+  sfState(sfMsgKey);
+  document.getElementById('btnApply').textContent=L('btnApply');
+  document.getElementById('btnReset').textContent=L('btnReset');
+  document.getElementById('btnUndo').textContent=L('btnUndo');
+  document.getElementById('btnFlip').textContent=L('btnFlip');
+  document.getElementById('lblAnalysis').textContent=L('blockAnalysis');
+  document.getElementById('lblChart').textContent=L('blockChart');
+  document.getElementById('lblHistory').textContent=L('blockHistory');
+  document.getElementById('eraser').title=L('erase');
+  document.getElementById('langBtn').textContent=(lang==='ru'?'EN':'RU');
+  const stEl=document.getElementById('status');
+  if(lastStatusWho)stEl.textContent=lastStatusSan+' — '+L(lastStatusWho);
+  else stEl.textContent=L('statusStart');
+  if(movesLog.length===0){
+    document.getElementById('comment').textContent=L('commentInit');
+    lastCommentFn=null;
+  }else if(lastCommentFn){
+    document.getElementById('comment').textContent=lastCommentFn();
+  }
+}
+
 // ================= STOCKFISH =================
 const SF_URLS=[
   'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js',
@@ -364,7 +543,7 @@ const SF_URLS=[
   'https://unpkg.com/stockfish.js@10.0.2/stockfish.js'
 ];
 let sf=null,sfReady=false,sfResolve=null,sfCp=0,sfMate=null;
-function sfState(t){document.getElementById('sfstate').textContent='Stockfish: '+t;}
+function sfState(key){sfMsgKey=key;document.getElementById('sfstate').textContent='Stockfish: '+L(key);}
 function loadStockfish(){
   (async()=>{
     for(const url of SF_URLS){
@@ -373,19 +552,19 @@ function loadStockfish(){
         const blob=new Blob([txt],{type:'application/javascript'});
         sf=new Worker(URL.createObjectURL(blob));
         sf.onmessage=onSFMessage;
-        sf.onerror=()=>{sfReady=false;sfState('ошибка — встроенный движок');};
+        sf.onerror=()=>{sfReady=false;sfState('sfError');};
         sf.postMessage('uci');
-        sfState('инициализация…');
+        sfState('sfInit');
         return;
       }catch(e){}
     }
-    sfState('не загрузился — встроенный движок');
+    sfState('sfFail');
   })();
 }
 function onSFMessage(e){
   const s=(typeof e.data==='string')?e.data:String(e.data);
   if(s.startsWith('uciok')){sf.postMessage('isready');return;}
-  if(s.startsWith('readyok')){sfReady=true;sfState('готов ✓');return;}
+  if(s.startsWith('readyok')){sfReady=true;sfState('sfReady');return;}
   if(s.startsWith('bestmove')){
     const mv=s.split(/\s+/)[1];
     if(sfResolve){const r=sfResolve;sfResolve=null;r(mv&&mv!=='(none)'?mv:null);}
@@ -453,14 +632,15 @@ function myTurnNow(){
 function evalRel(cpWhite){return myColor==='b'?-cpWhite:cpWhite;}
 function evalText(cpWhite){
   const rel=evalRel(cpWhite), a=Math.abs(rel);
-  if(a<0.001)return '0.00 (равная позиция)';
-  if(rel>0)return '+'+(rel/100).toFixed(2)+' (в вашу пользу)';
-  return '-'+(a/100).toFixed(2)+' (в пользу противника)';
+  if(a<0.001)return '0.00 '+L('evalEqual');
+  if(rel>0)return '+'+(rel/100).toFixed(2)+' '+L('evalYou');
+  return '-'+(a/100).toFixed(2)+' '+L('evalOpp');
 }
 function showOpponentWait(){
   document.getElementById('eval').textContent='—';
   document.getElementById('best').textContent='—';
-  document.getElementById('comment').textContent='Ход противника — подсказку не считаю, двигайте его фигуру.';
+  lastCommentFn=()=>L('wait');
+  document.getElementById('comment').textContent=lastCommentFn();
 }
 
 function render(){
@@ -562,8 +742,9 @@ function playMove(m){
   lastMove=[m.from,m.to];
   hintMove=null;drawArrow(null);
   movesLog.push({san,eval:null,comment:''});
-  const who=st.turn===myColor?'Ваш ход':'Ход противника';
-  document.getElementById('status').textContent=san+' — '+who;
+  lastStatusSan=san;
+  lastStatusWho=st.turn===myColor?'yourTurn':'oppTurn';
+  document.getElementById('status').textContent=san+' — '+L(lastStatusWho);
   render(m.to);drawMoves();
   analyze();
 }
@@ -576,15 +757,16 @@ function analyze(){
   if(!ms0.length){
     hintMove=null;drawArrow(null);render();
     if(inCheck(st,st.turn)){
-      document.getElementById('eval').textContent='Мат! Победили '+(st.turn==='w'?'чёрные':'белые');
-      document.getElementById('comment').textContent='Партия окончена. Нажмите «Сброс».';
+      document.getElementById('eval').textContent=st.turn==='w'?L('mateWinB'):L('mateWinW');
+      lastCommentFn=()=>L('mateEnd');
+      document.getElementById('comment').textContent=lastCommentFn();
     }else{
-      document.getElementById('eval').textContent='Пат — ничья';
+      document.getElementById('eval').textContent=L('stalemate');
     }
     return;
   }
   analyzing=true;
-  document.getElementById('eval').textContent='…думаю…';
+  document.getElementById('eval').textContent=L('thinking');
   document.getElementById('best').textContent='—';
   const [eng,depthStr]=document.getElementById('depth').value.split(':');
   if(eng==='sf'&&sfReady){
@@ -602,13 +784,14 @@ function analyze(){
           ?(good?9000-n*10:-(9000-n*10))
           :(good?-(9000-n*10):9000-n*10);
         document.getElementById('eval').textContent=
-          'Мат за '+n+' ход(ов) — '+(good?'в вашу пользу!':'в пользу противника');
+          L('mateIn1')+n+(good?L('mateInYou'):L('mateInOpp'));
       }else{
         cpWhite=st.turn==='w'?sfCp:-sfCp;
         document.getElementById('eval').textContent=evalText(cpWhite);
       }
-      document.getElementById('best').textContent='Лучший ход: '+notation(st,lm);
-      document.getElementById('comment').textContent='Анализ Stockfish, глубина '+depth+'.';
+      document.getElementById('best').textContent=L('bestMove')+notation(st,lm);
+      lastCommentFn=()=>L('sfDepth')+depth+'.';
+      document.getElementById('comment').textContent=lastCommentFn();
       hintMove={from:lm.from,to:lm.to};
       drawArrow(hintMove);render();
       const n=movesLog.length;
@@ -623,7 +806,7 @@ function analyze(){
   internalAnalyze();
 }
 function internalAnalyze(){
-  document.getElementById('eval').textContent='…думаю (встроенный движок)…';
+  document.getElementById('eval').textContent=L('thinkingInternal');
   setTimeout(()=>{
     analyzing=false;
     if(!myTurnNow()){showOpponentWait();render();return;}
@@ -631,9 +814,9 @@ function internalAnalyze(){
     if(!ms.length){
       hintMove=null;drawArrow(null);render();
       if(inCheck(st,st.turn)){
-        document.getElementById('eval').textContent='Мат! Победили '+(st.turn==='w'?'чёрные':'белые');
+        document.getElementById('eval').textContent=st.turn==='w'?L('mateWinB'):L('mateWinW');
       }else{
-        document.getElementById('eval').textContent='Пат — ничья';
+        document.getElementById('eval').textContent=L('stalemate');
       }
       return;
     }
@@ -642,19 +825,20 @@ function internalAnalyze(){
     const cpWhite=res.score;
     const a=Math.abs(cpWhite);
     if(a>90000){
-      document.getElementById('eval').textContent='Форсированный мат — в '+(cpWhite>0?'вашу пользу!':'пользу противника');
+      document.getElementById('eval').textContent=cpWhite>0?L('forcedWin'):L('forcedLoss');
     }else{
       document.getElementById('eval').textContent=evalText(cpWhite);
     }
-    document.getElementById('best').textContent='Лучший ход: '+notation(st,res.move);
+    document.getElementById('best').textContent=L('bestMove')+notation(st,res.move);
     let s;
     const rel=evalRel(cpWhite), ar=Math.abs(rel);
-    if(ar>90000)s=(rel>0?'Есть форсированный мат — ищите его!':'Внимание: противник форсирует мат!');
-    else if(ar>=500)s=(rel>0?'Решающий перевес у вас — позиция почти выиграна.':'Решающий перевес у противника.');
-    else if(ar>=150)s=(rel>0?'Заметный перевес у вас.':'Заметный перевес у противника.');
-    else if(ar>=50)s=(rel>0?'Небольшой перевес у вас.':'Небольшой перевес у противника.');
-    else s='Позиция примерно равна.';
-    if(inCheck(st,st.turn))s+=' Сейчас шах!';
+    if(ar>90000)s=(rel>0?L('cmForcedWin'):L('cmForcedLoss'));
+    else if(ar>=500)s=(rel>0?L('cmDecWin'):L('cmDecLoss'));
+    else if(ar>=150)s=(rel>0?L('cmBigWin'):L('cmBigLoss'));
+    else if(ar>=50)s=(rel>0?L('cmSmallWin'):L('cmSmallLoss'));
+    else s=L('cmEqual');
+    if(inCheck(st,st.turn))s+=L('cmCheck');
+    lastCommentFn=()=>s;
     document.getElementById('comment').textContent=s;
     hintMove={from:res.move.from,to:res.move.to};
     drawArrow(hintMove);render();
@@ -683,7 +867,7 @@ function drawArrow(m){
 }
 function drawMoves(){
   const t=document.getElementById('moves');
-  t.innerHTML='<tr><th>№</th><th>Ход</th><th>Оценка</th><th>Ваша пометка</th></tr>';
+  t.innerHTML='<tr><th>'+L('thNo')+'</th><th>'+L('thMove')+'</th><th>'+L('thEval')+'</th><th>'+L('thNote')+'</th></tr>';
   movesLog.forEach((m,i)=>{
     const row=document.createElement('tr');
     const tdN=document.createElement('td');tdN.textContent=i+1;
@@ -711,7 +895,7 @@ function drawChart(){
   ctx.beginPath();ctx.moveTo(30,mid);ctx.lineTo(cv.width-10,mid);ctx.stroke();
   if(evals.length<1){
     ctx.fillStyle='rgba(200,230,255,.45)';ctx.font='12px sans-serif';
-    ctx.fillText('Сыграйте ход — появится кривая оценки',40,25);return;
+    ctx.fillText(L('chartEmpty'),40,25);return;
   }
   const xs=i=>30+(cv.width-40)*(evals[i].x-1)/Math.max(1,evals.length-1);
   const ys=v=>mid - evalRel(v*100)*cv.height*0.42/1000;
@@ -769,6 +953,12 @@ function buildPalette(){
     box.appendChild(s);
   }
 })();
+document.getElementById('langBtn').onclick=()=>{
+  lang=(lang==='ru')?'en':'ru';
+  try{localStorage.setItem('wcLang',lang);}catch(e){}
+  applyLang();
+  drawChart();
+};
 document.getElementById('mPlay').onchange=()=>{mode='play';document.getElementById('palette').style.display='none';};
 document.getElementById('mSet').onchange=()=>{mode='set';document.getElementById('palette').style.display='block';};
 document.getElementById('sideW').onchange=()=>{myColor='w';
@@ -798,6 +988,7 @@ document.getElementById('btnFlip').onclick=()=>{
   render();
   drawArrow(hintMove);
 };
+applyLang();
 render();buildPalette();drawMoves();drawChart();loadStockfish();
 </script>
 </body>
